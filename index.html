@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El misterio de la amatista y el súper gol en París</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #141824;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .storybook-card {
+      max-width: 960px;
+      width: 100%;
+      background: #1e2536;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      border: 1px solid #2e3852;
+    }
+    .header {
+      padding: 16px 24px;
+      background: #181e2c;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid #2e3852;
+    }
+    .header h1 {
+      font-size: 1.15rem;
+      color: #e2b857;
+    }
+    .badge {
+      background: #2b354f;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0f131d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.4s ease;
+    }
+    .stage-note {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      background: rgba(15, 19, 29, 0.78);
+      backdrop-filter: blur(4px);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-style: italic;
+      color: #fcd34d;
+      border-left: 3px solid #f59e0b;
+    }
+    .narration-box {
+      padding: 22px 26px;
+      min-height: 145px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: #1e2536;
+    }
+    .narration-text {
+      font-size: 1.12rem;
+      line-height: 1.65;
+      color: #f1f5f9;
+    }
+    .controls {
+      padding: 16px 24px;
+      background: #181e2c;
+      border-top: 1px solid #2e3852;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    button {
+      background: #334155;
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    button:hover { background: #475569; }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary {
+      background: #d97706;
+      color: #fff;
+    }
+    .btn-primary:hover { background: #b45309; }
+    .btn-music.active {
+      background: #0d9488;
+    }
+    .voice-select {
+      background: #273147;
+      color: #f8fafc;
+      border: 1px solid #3e4c6d;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      max-width: 220px;
+    }
+    .auto-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+    .narration-status {
+      color: #fcd34d;
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="storybook-card">
+    <div class="header">
+      <h1>📖 El misterio de la amatista y el súper gol en París</h1>
+      <span class="badge" id="slideCounter">Escena 1 de 12</span>
+    </div>
+
+    <div class="stage">
+      <img id="sceneImg" src="escena0.webp" alt="Ilustración del cuento" />
+      <div class="stage-note" id="stageNote"></div>
+    </div>
+
+    <div class="narration-box">
+      <p class="narration-text" id="narrationText"></p>
+      <p class="narration-status" id="narrationStatus" role="status"></p>
+    </div>
+
+    <div class="controls">
+      <div class="btn-group">
+        <button id="prevBtn" onclick="changeSlide(-1)">⬅️ Anterior</button>
+        <button class="btn-primary" id="playBtn" onclick="toggleNarration()">🔊 Escuchar Abuelo</button>
+        <button id="nextBtn" onclick="changeSlide(1)">Siguiente ➡️</button>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn-music" id="musicBtn" onclick="toggleMusic()">🎵 Música: OFF</button>
+        <label class="auto-option">
+          <input type="checkbox" id="autoAdvance" onchange="toggleAutomatic()" />
+          Narración y avance automáticos
+        </label>
+        <select id="voiceSelect" class="voice-select" title="Elegir voz en español"></select>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const slides = [
+      {
+        img: "escena0.webp",
+        note: "El abuelo se acomoda amorosamente en su sillón, mira con una sonrisa cómplice y aclara la garganta.",
+        text: "¡Abran bien las orejas, pequeños aventureros! Hoy les voy a contar una historia de las grandes: El misterio de la amatista y el súper gol en París."
+      },
+      {
+        img: "escena1.jpg",
+        note: "El abuelo hace una pausa y señala a los niños para que griten: ¡ESCUELA!",
+        text: "Cuenta la historia que si Tom y Finna se portaban bien en la... ¡ESCUELA!, sus padres les daban el mejor premio del mundo: ¡elegir sus propias vacaciones! Como aman el fútbol, no dudaron ni un segundo: ¡Nos vamos a París a ver al PSG! En el aeropuerto de Carrasco, entre mochilas cargadas, abrazos apretados y besos de los abuelos que les dejaron los cachetes colorados, nuestros intrépidos hermanos despegaron rumbo a la aventura."
+      },
+      {
+        img: "escena2.jpg",
+        note: "El abuelo baja la voz a un tono confidencial y hace un gesto divertido con las manos.",
+        text: "¡Uy, si yo les contara las cosas raras que pasaron en pleno vuelo! A Tom le dieron ganas urgentes de ir al baño durante el despegue... ¡y Finna lo solucionó genial improvisando con un cubo plateado! Más tarde, el hambre apretaba y la azafata ya había pasado. Haciendo gala de su astucia, Finna distrajo a la camarera elogiando su peinado mientras Tom conseguía dos deliciosos platos de milanesas con puré. Como bien recordaba el tío Focalito citando al Martín Fierro: ¡Los hermanos sean unidos, esa es la ley primera!"
+      },
+      {
+        img: "escena3.jpg",
+        note: "El abuelo imita una voz formal de aduanero y luego se ríe suavemente.",
+        text: "Al aterrizar en París, en el aeropuerto Charles de Gaulle, Tom buscó rápido en su celular: ¿En qué equipo jugaba este tal De Gaulle? Ah, ¡un famoso general! Suerte que tenemos internet. Al pasar por la aduana, la guardia examinó sospechosa un sobre con polvo blanco... que resultó ser simple jabón de lavar ropa puesto amorosamente por la abuela Abela. Explicado el malentendido entre risas y un poquito de francés, ¡por fin estaban en la hermosa ciudad!"
+      },
+      {
+        img: "escena4.jpg",
+        note: "El abuelo imita el sonido de un reloj marcando el tiempo: ¡Tic, tac, tic, tac!",
+        text: "Afuera los esperaba el divertido guía uruguayo Louis Charlemagne, conocido como el flaco Carlucho. Los llevó a un bar junto al río Sena donde había un desafío increíble: ¡quien comiera una súper-baguette en cinco minutos ganaba entradas para el partido! Pensando en la rapidez con la que devoraba su abuelo, Tom y Finna comieron bocado a bocado. ¡Un esfuerzo más! Justo cuando sonó la campana, tragaron el último pedazo. ¡Es la garra charrúa!, gritó emocionado Carlucho."
+      },
+      {
+        img: "escena5.jpg",
+        note: "El abuelo pone rostro de misterio y habla con voz pausada y dramática.",
+        text: "Paseando por la ribera del Sena entre libreros y flores, llegaron al majestuoso estadio Parque de los Príncipes. Pero al entrar al vestuario, notaron un silencio helado. El abrumado arquero del equipo lloraba desconsoladamente. Les confesó el terrible secreto: una malvada bruja había robado y destruido el amuleto de amatista del club, y sin una verdadera piedra mágica en la pirámide central, jamás volverían a ganar una final."
+      },
+      {
+        img: "escena6.jpg",
+        note: "El abuelo abre grande los ojos y alza los brazos como invocando un hechizo.",
+        text: "¡Pero Tom y Finna recordaron las historias del abuelo! Las amatistas más mágicas y brillantes del mundo están en las cuevas de Catalán en Artigas, Uruguay. Sin perder tiempo, juntaron sus manos y gritaron a una voz: ¡Aparece, Súper Gladiador Maxi Esparta! De la nada surgió el valiente bebé con su súper traje de explorador espacial. Pero como su vuelo supersónico requería muchísimo combustible biológico, devoró velozmente un tazón repleto de avena, frutillas y pastas antes de despegar."
+      },
+      {
+        img: "escena7.jpg",
+        note: "El abuelo hace el sonido de un cohete espacial: ¡Zzzzuuummm!",
+        text: "Volando a toda velocidad sobre el océano, Tom y Maxi Esparta llegaron en minutos a Artigas. Un amable minero que hablaba en portuñol y era gran fanático del fútbol les obsequió una deslumbrante geoda azul violácea. De regreso, hicieron una rápida escala en la ciudad de Quaraí para reponer las reservas de moras y frutillas del pequeño gladiador espacial, ¡y salieron disparados de vuelta a Europa!"
+      },
+      {
+        img: "escena8.jpg",
+        note: "El abuelo aguanta la respiración y mira su reloj invisible.",
+        text: "Faltando apenas cinco minutos para el pitazo inicial, Tom colocó con cuidado la mágica piedra de Artigas en la pirámide del estadio. ¡Un destello de luz azul brillante envolvió la habitación, rompiendo el maleficio al instante! El director técnico lloró de alegría y la multitud rugió emocionada cuando los parlantes anunciaron que Finna daría el puntapié inicial del partido frente a miles de espectadores."
+      },
+      {
+        img: "escena9.jpg",
+        note: "El abuelo sopla fuerte hacia adelante imitando ráfagas de viento mágico.",
+        text: "¡El partido fue electrizante! Cada vez que el rival intentaba patear a gol, ráfagas de viento misteriosas desviaban la pelota. En las gradas, nadie entendía nada, pero el secreto era claro: ¡Maxi Esparta y Tom soplaban disimuladamente con todas sus fuerzas mágicas! Gracias al esfuerzo de todo el equipo y a ese empujoncito de magia uruguaya, el PSG se coronó campeón entre vítores y confeti."
+      },
+      {
+        img: "escena10.jpg",
+        note: "Celebración nocturna en París frente a la Torre Eiffel iluminada.",
+        text: "La celebración terminó por todo lo alto, paseando en un camión de bomberos hasta la hermosa Torre Eiffel, deslumbrante bajo el cielo nocturno. Tom, Finna y el pequeño Maxi Esparta contemplaron la ciudad radiante, listos para descansar."
+      },
+      {
+        img: "escena0.webp",
+        note: "El abuelo sonríe cálidamente, cruza los brazos y suspira satisfecho.",
+        text: "Y como siempre dice este viejo abuelo... colorín colorado, este viaje a París se ha terminado. ¡Prepárense las mochilas, niños, porque el próximo destino será Inglaterra!"
+      }
+    ];
+
+    let current = 0;
+    let isSpeaking = false;
+    let narrationId = 0;
+    let spanishVoices = [];
+
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const all = speechSynthesis.getVoices();
+      spanishVoices = all.filter(v => v.lang.toLowerCase().startsWith("es"));
+      const select = document.getElementById("voiceSelect");
+      select.innerHTML = "";
+      spanishVoices.forEach((v, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = v.name;
+        if (v.name.toLowerCase().includes("male") || v.name.toLowerCase().includes("pablo") || v.name.toLowerCase().includes("jorge") || v.name.toLowerCase().includes("alvaro") || v.name.toLowerCase().includes("tomas")) {
+          opt.selected = true;
+        }
+        select.appendChild(opt);
+      });
+    }
+
+    if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = loadVoices;
+    loadVoices();
+
+    function renderSlide() {
+      const s = slides[current];
+      document.getElementById("sceneImg").src = s.img;
+      document.getElementById("stageNote").textContent = "🎭 " + s.note;
+      document.getElementById("narrationText").textContent = s.text;
+      document.getElementById("slideCounter").textContent = `Escena ${current + 1} de ${slides.length}`;
+      document.getElementById("prevBtn").disabled = current === 0;
+      document.getElementById("nextBtn").disabled = current === slides.length - 1;
+    }
+
+    function changeSlide(dir) {
+      stopNarration();
+      document.getElementById("narrationStatus").textContent = "";
+      current = Math.max(0, Math.min(slides.length - 1, current + dir));
+      renderSlide();
+      if (document.getElementById("autoAdvance").checked) startNarration();
+    }
+
+    function stopNarration() {
+      narrationId++;
+      if ("speechSynthesis" in window) speechSynthesis.cancel();
+      isSpeaking = false;
+      document.getElementById("playBtn").textContent = "🔊 Escuchar Abuelo";
+    }
+
+    function toggleAutomatic() {
+      if (document.getElementById("autoAdvance").checked && !isSpeaking) startNarration();
+    }
+
+    function toggleNarration() {
+      if (isSpeaking) {
+        document.getElementById("autoAdvance").checked = false;
+        stopNarration();
+        return;
+      }
+      startNarration();
+    }
+
+    function startNarration() {
+      const status = document.getElementById("narrationStatus");
+      status.textContent = "";
+      if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        document.getElementById("autoAdvance").checked = false;
+        status.textContent = "Este navegador no admite narración de voz.";
+        return;
+      }
+
+      const id = ++narrationId;
+      const utterance = new SpeechSynthesisUtterance(slides[current].text);
+      utterance.lang = "es-ES";
+      // Tono ligeramente más grave y pausado para simular voz de abuelo cálido
+      utterance.pitch = 0.85;
+      utterance.rate = 0.92;
+
+      const select = document.getElementById("voiceSelect");
+      if (spanishVoices[select.value]) {
+        utterance.voice = spanishVoices[select.value];
+      }
+
+      utterance.onend = () => {
+        if (id !== narrationId) return;
+        isSpeaking = false;
+        document.getElementById("playBtn").textContent = "🔊 Escuchar Abuelo";
+        if (document.getElementById("autoAdvance").checked) {
+          if (current < slides.length - 1) {
+            current++;
+            renderSlide();
+            startNarration();
+          } else {
+            document.getElementById("autoAdvance").checked = false;
+          }
+        }
+      };
+
+      utterance.onerror = () => {
+        if (id !== narrationId) return;
+        isSpeaking = false;
+        document.getElementById("playBtn").textContent = "🔊 Escuchar Abuelo";
+        document.getElementById("autoAdvance").checked = false;
+        status.textContent = "No se pudo reproducir la narración. Comprueba las voces del navegador e inténtalo de nuevo.";
+      };
+
+      isSpeaking = true;
+      document.getElementById("playBtn").textContent = "⏹️ Detener Voz";
+      speechSynthesis.speak(utterance);
+    }
+
+    // Música suave de fondo generada con Web Audio API (sin archivos externos)
+    let audioCtx = null;
+    let musicInterval = null;
+    let musicOn = false;
+
+    function toggleMusic() {
+      const btn = document.getElementById("musicBtn");
+      if (musicOn) {
+        clearInterval(musicInterval);
+        musicOn = false;
+        btn.textContent = "🎵 Música: OFF";
+        btn.classList.remove("active");
+        return;
+      }
+
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const notes = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 293.66, 349.23, 440.00, 349.23];
+      let step = 0;
+
+      musicInterval = setInterval(() => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = notes[step % notes.length];
+        gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.1);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 1.1);
+        step++;
+      }, 650);
+
+      musicOn = true;
+      btn.textContent = "🎵 Música: ON";
+      btn.classList.add("active");
+    }
+
+    renderSlide();
+  </script>
+</body>
+</html>
